@@ -308,7 +308,6 @@ def apply_here(streams):
     m_box[r3:r3 + 5] = bytes([0x1f, 0x22, 0x23, 0x24, 0x25])
     # Bottom half of m_box (rows 8..15) reuses tile 0x0e (blank in JP "やったー!") as transparent
     # background fill; append a dedicated blank tile so "YAY!" does not fill Nomi's defeat panel.
-    # (the Saturn map fills with another tile, so nothing to remap there)
     fill = [i for i in range(256, len(m_box)) if m_box[i] == 0x0e]
     if fill:
         blank = len(t_win) // gfx.TILE
@@ -374,7 +373,7 @@ def apply_aids(streams):
 ALL_CLEAR = "ALL CLEAR"
 
 
-def apply_allclear(streams, blank=0x1c):
+def apply_allclear(streams):
     # 全消し in the tutorial's ALL CLEAR page: the box inside is 12 x 3 cells at 0x270 of
     # the map stream 0x45503 (rows 14 words apart), tiles of the tutorial stream 0x91545;
     # yellow (a) outlined (1), the bottom of each letter darker (9)
@@ -385,15 +384,18 @@ def apply_allclear(streams, blank=0x1c):
                 img[y][x] = 0x9
                 break
     gfx.replace_block(streams.get(0x91545), streams.get(0x45503), 0x270, 12, 3, img,
-                      row_stride=14, blank=blank)
+                      row_stride=14, blank=0x1c)
 
 
 ALL_CLEAR_PLAY = "ALL CLEAR!"
 
 
-def apply_allclear_play(streams, widths=(3, 3, 4)):
+ALL_CLEAR_WIDTHS = (3, 3, 4)   # columns of the three sprites
+
+
+def apply_allclear_play(streams):
     # 全消し! over the field after an all clear: stream 0x801aa, 30 tiles, an 80 x 24 picture
-    # in sprites side by side, widths x 3 tiles each, column-major (Saturn splits it 4, 4, 2);
+    # in sprites side by side, ALL_CLEAR_WIDTHS x 3 tiles each, column-major;
     # dark orange (8), the foot of each stroke lighter (9), outlined in yellow (c), as the original
     masks = [letter_mask(ch) for ch in ALL_CLEAR_PLAY]
     rows = [sum(([0, 0] + m[y * 13 // 22] for m in masks), [])[2:] for y in range(22)]
@@ -407,7 +409,7 @@ def apply_allclear_play(streams, widths=(3, 3, 4)):
                 img[1 + y][(80 - w) // 2 + x] = 8 if y + 1 < 22 and rows[y + 1][x] else 9
     img = ring(img, 0xc, {8, 9})
     tiles, first, x0 = streams.get(0x801aa), 0, 0
-    for sw in widths:
+    for sw in ALL_CLEAR_WIDTHS:
         put_tiles(tiles, [row[x0:x0 + 8 * sw] for row in img], sprite_order(first, sw, 3, 1))
         first, x0 = first + 3 * sw, x0 + 8 * sw
 
@@ -719,19 +721,18 @@ def apply_rules(streams):
 # やった on the winner's side after a match: sprites of stream 0x86f09 (VRAM tile 0x680),
 # its list of 7 sprites at 0x1e542 (count, then y, size and link, attribute, x) becomes 6:
 # three 4x4 over three 4x1, a 96 x 40 picture from the centre 48 left and 32 up
-# (MD and Saturn pass their own list_at; on Saturn the size word's low byte is a priority flag, 0x02)
 YAY_LIST = 0x1e542
 
 
-def apply_yay(prog, streams, list_at=YAY_LIST, link=0x08):
+def apply_yay(prog, streams):
     import png, struct
     img = png.read(os.path.join(ASSETS, 'yay.png'))
     tiles = streams.get(0x86f09)
     sprites = []
     for k in range(3):
-        sprites.append((-32, 0x0f00 | link, 16 * k, -48 + 32 * k, 4, 4))
+        sprites.append((-32, 0x0f08, 16 * k, -48 + 32 * k, 4, 4))
     for k in range(3):
-        sprites.append((0, 0x0c00 | link, 48 + 4 * k, -48 + 32 * k, 4, 1))
+        sprites.append((0, 0x0c08, 48 + 4 * k, -48 + 32 * k, 4, 1))
     data = struct.pack('>H', len(sprites))
     for y, size, first, x, w, h in sprites:
         data += struct.pack('>hHHh', y, size, 0x0680 + first, x)
@@ -740,6 +741,6 @@ def apply_yay(prog, streams, list_at=YAY_LIST, link=0x08):
                 cell = [row[x + 48 + 8 * c:x + 56 + 8 * c] for row in img[y + 32 + 8 * r:y + 40 + 8 * r]]
                 gfx.tile_put(tiles, first + h * c + r, cell)
     assert len(data) <= 2 + 7 * 8
-    prog[list_at:list_at + len(data)] = data
+    prog[YAY_LIST:YAY_LIST + len(data)] = data
     for t in range(60, 69):
         gfx.tile_put(tiles, t, [[0] * 8 for _ in range(8)])

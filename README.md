@@ -134,7 +134,11 @@ page among them.
 
 ## The fighters
 
-Every rival in the game, as `puyopuy2e` shows them (MAME):
+Every rival in the game, as `puyopuy2e` shows them (MAME): the profile pages before the
+match, each one when its text is complete, and the match that follows. The game picks
+the rival from the tower; for these pictures the rival was forced through the game's own
+debug variable (`0xff4810`, see the [notes](docs/notes.md)), so all of them were taken on
+the first floor (LEVEL 1, STAGE 1), with the rival's own stage.
 
 | Fighter | Profile and match |
 |---|---|

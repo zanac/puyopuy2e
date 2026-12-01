@@ -95,7 +95,7 @@ def _repack_red_puyos(tiles, orig_tiles):
                 gfx.tile_put(tiles, base + c * 2 + r, cell)
 
 
-def apply(prog, streams, mode=DEFAULT_MODE, tables=TABLES):
+def apply(prog, streams, mode=DEFAULT_MODE):
     if mode not in MODES:
         raise ValueError('unknown logo mode: %r' % (mode,))
     if mode == 'original':
@@ -133,7 +133,7 @@ def apply(prog, streams, mode=DEFAULT_MODE, tables=TABLES):
     if mode == 'with-red-puyos':
         _repack_red_puyos(tiles, streams.original(TILES))
 
-    for table in tables:
+    for table in TABLES:
         groups = read_groups(prog, table)
         for g, (at, n) in enumerate(groups):
             if g < 2:
@@ -161,7 +161,7 @@ def apply(prog, streams, mode=DEFAULT_MODE, tables=TABLES):
                     prog[e:e + 8] = struct.pack('>hBBHh', RED_Y, (2 << 2) | 1, low, attr, RED_X[g])
 
 
-# Shared scrolling 'ぷよぷよ通' -> 'Puyo Puyo 2 通' Tower background wallpaper (Arcade & Mega Drive).
+# Shared scrolling 'ぷよぷよ通' -> 'Puyo Puyo 2 通' Tower background wallpaper.
 # Stream 0x0c497d holds the 81 wallpaper tiles (2..82) contiguously at tiles 260..340 (base=258).
 WALLPAPER_TILES = 0x0c497d
 _PUYO_LUMA = {2: 30, 3: 40, 4: 49, 5: 59, 6: 69, 8: 77, 9: 100, 10: 119, 11: 142, 12: 169, 13: 208, 15: 231}

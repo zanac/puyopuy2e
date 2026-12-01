@@ -1,9 +1,8 @@
-"""Credits in the arcade TEST SYSTEM menu, the Mega Drive GAME OPTION page and the Saturn OPTION
-pages: three lines of an 8x8 icon and a handle, bottom right, drawn by the menu's own text routine
-(no new code). Saturn uses ICONS, HANDLES and pixels() from here (saturn_build._apply_credits).
+"""Credits in the TEST SYSTEM menu: three lines of an 8x8 icon and a handle, bottom right,
+drawn by the menu's own text routine (no new code).
 
-That routine (arcade 0x13e0, MD 0x14c2) draws bytes 0x80-0xbf as tiles 0x500 + (n & 0x3f) and bytes
-0xc0-0xfd as tiles 0x0c0-0x0fd; `^d` switches to palette line d. Each build loads tiles() where its
+That routine (0x13e0) draws bytes 0x80-0xbf as tiles 0x500 + (n & 0x3f) and bytes
+0xc0-0xfd as tiles 0x0c0-0x0fd; `^d` switches to palette line d. The build loads tiles() where those
 bytes point; apply() copies the page's text list with the three lines added and repoints it."""
 import struct
 import gfx
@@ -33,9 +32,9 @@ ICONS = (
      '.#####.'],
 )
 HANDLES = (b'ZANAC', b'TBENDER95', b'DOMINO054')
-ROW, COL = 20, 29           # first line (arcade; MD 24, beside its help lines); the icon's column, its handle follows
+ROW, COL = 20, 29           # first line; the icon's column, its handle follows
 FILL, OUTLINE = 15, 1       # the font's pixel values
-WHITE = b'3'                # palette line of the menu items on the arcade, white on both
+WHITE = b'3'                # palette line of the menu items, white
 
 
 def pixels(icon):
